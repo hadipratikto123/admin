@@ -1,0 +1,1666 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Kheyzha Admin V50 (Ultimate Dashboard) - Optimized</title>
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.25/jspdf.plugin.autotable.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <style>
+        /* --- 1. CONFIG CSS VARIABLE (THEMING ENGINE) --- */
+        :root {
+            /* ORIGINAL (Light Mode) */
+            --primary: #ee4d2d;
+            --bg: #f0f2f5;
+            --bg-card: #ffffff;
+            --bg-input: #ffffff;
+            --bg-hover: #f8f9fa;
+            --text: #333333;
+            --text-sec: #666666;
+            --border: #dddddd;
+            --shadow: 0 2px 5px rgba(0,0,0,0.05);
+            
+            --green: #25D366; 
+            --yellow: #ffc107; 
+            --blue: #007bff; 
+            --red: #dc3545;
+        }
+
+        /* DARK MODE (Full Screen Override) */
+        [data-theme="dark"] {
+            --primary: #ff7e5f; /* Lebih soft di mata */
+            --bg: #121212;
+            --bg-card: #1e1e1e;
+            --bg-input: #2d2d2d;
+            --bg-hover: #2a2a2a;
+            --text: #e0e0e0;
+            --text-sec: #aaaaaa;
+            --border: #333333;
+            --shadow: 0 2px 5px rgba(0,0,0,0.5);
+        }
+
+        /* --- GLOBAL STYLES --- */
+        * { -webkit-tap-highlight-color: transparent; touch-action: manipulation; outline: none; }
+        body { 
+            font-family: -apple-system, BlinkMacSystemFont, sans-serif; 
+            margin: 0; 
+            background-color: var(--bg); 
+            color: var(--text); 
+            display: flex; flex-direction: column; min-height: 100vh; 
+            cursor: default; 
+            transition: background-color 0.3s ease, color 0.3s ease; 
+        }
+        
+        /* Elements Transition */
+        .card, .header, .tabs, .modal, input, select, textarea, button {
+            transition: background-color 0.3s, border-color 0.3s, color 0.3s;
+        }
+
+        /* HEADER */
+        .header { background: var(--bg-card); padding: 10px 15px; border-bottom: 1px solid var(--border); z-index: 100; box-shadow: var(--shadow); position: sticky; top: 0; }
+        .header-top { display: flex; justify-content: space-between; align-items: center; }
+        .header h1 { margin: 0; font-size: 1.1rem; color: var(--primary); font-weight: 800; }
+        
+        /* MINI DASHBOARD (NEW FEATURES) */
+        .mini-dashboard {
+            background: var(--bg-card);
+            padding: 10px 15px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.85rem;
+            position: sticky;
+            top: 43px; /* Height of header approx */
+            z-index: 98;
+        }
+        .dash-item { display: flex; flex-direction: column; }
+        .dash-label { font-size: 0.7rem; color: var(--text-sec); font-weight: bold; text-transform: uppercase; }
+        .dash-val { font-weight: 900; font-size: 1rem; color: var(--text); }
+        .dash-val.money { color: var(--green); }
+        .dash-val.top-host { color: var(--blue); }
+
+        /* TABS */
+        .tabs { display: flex; background: var(--bg-card); margin-bottom: 0; border-bottom: 1px solid var(--border); position: sticky; top: 90px; /* Adjust based on header+dashboard height */ z-index: 97; } 
+        .tab { flex: 1; padding: 12px; text-align: center; cursor: pointer; font-weight: 600; color: var(--text-sec); border-bottom: 3px solid transparent; font-size: 0.9rem; }
+        .tab.active { border-bottom-color: var(--primary); color: var(--primary); background: var(--bg-hover); }
+        
+        /* VIEWS */
+        .view { display: none; padding: 15px; overflow-y: auto; flex: 1; padding-bottom: 100px; -webkit-overflow-scrolling: touch; }
+        .view.active { display: block; animation: fadeIn 0.3s; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+        
+        /* CARDS & INPUTS */
+        .card { background: var(--bg-card); padding: 15px; border-radius: 12px; box-shadow: var(--shadow); margin-bottom: 15px; border: 1px solid var(--border); }
+        .input-row { margin-top: 15px; }
+        label { font-size: 0.8rem; font-weight: 700; color: var(--text); opacity: 0.8; display: block; margin-bottom: 5px; }
+        
+        input, select, textarea { 
+            width: 100%; padding: 12px; 
+            border: 1px solid var(--border); 
+            background: var(--bg-input);
+            color: var(--text);
+            border-radius: 8px; font-size: 1rem; box-sizing: border-box; appearance: none; -webkit-appearance: none; 
+        }
+        input:focus, select:focus, textarea:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(238, 77, 45, 0.15); }
+        
+        .input-group { display: flex; gap: 5px; }
+        .btn-lock { background: var(--bg-hover); border: 1px solid var(--border); color: var(--text); border-radius: 8px; padding: 0 15px; cursor: pointer; font-size: 1.2rem; display: flex; align-items: center; justify-content: center;}
+        .btn-lock.locked { background: #fff3cd; border-color: #ffecb5; color: #856404; }
+        .btn-clear { background: #ffebee; border: 1px solid #ffcdd2; color: var(--red); border-radius: 8px; padding: 0 15px; cursor: pointer; font-weight:bold; }
+        
+        /* CAMERA BOX */
+        .cam-box { width: 100%; height: 200px; background: var(--bg-hover); border-radius: 8px; display: flex; align-items: center; justify-content: center; border: 2px dashed var(--border); cursor: pointer; position: relative; overflow: hidden; transition: all 0.3s; }
+        .cam-box:hover { border-color: var(--primary); }
+        .cam-box img { width: 100%; height: 100%; object-fit: contain; background: black; display: none; }
+        .cam-placeholder { text-align: center; color: var(--text-sec); pointer-events: none; }
+        
+        /* PRICE BUTTONS */
+        .price-wrapper { position: relative; display: flex; align-items: stretch; gap:5px; }
+        .btn-000 { background: #333; color: white; border: none; border-radius: 8px; padding: 0 15px; font-weight: bold; cursor: pointer; font-size: 1rem; }
+        .price-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 10px; }
+        .p-btn-wrap { position: relative; }
+        .p-btn { width: 100%; padding: 10px; background: var(--bg-hover); color: var(--primary); border: 1px solid var(--primary); border-radius: 6px; font-weight: bold; cursor: pointer; opacity: 0.9; }
+        .p-btn:hover { background: var(--bg-card); }
+        .p-del { position: absolute; top: -8px; right: -8px; width: 20px; height: 20px; background: red; color: white; border-radius: 50%; border: 2px solid white; font-size: 10px; font-weight:bold; cursor: pointer; display: none; align-items:center; justify-content:center; }
+        .edit-mode .p-del { display: flex; }
+        
+        .fab-save { position: fixed; bottom: 20px; left: 5%; width: 90%; background: var(--primary); color: white; padding: 16px; border: none; border-radius: 50px; font-weight: bold; font-size: 1.1rem; box-shadow: 0 4px 15px rgba(238, 77, 45, 0.4); z-index: 90; transition: transform 0.2s; }
+        .input-error { border: 2px solid red !important; background-color: #fff0f0 !important; animation: shake 0.3s; }
+        @keyframes shake { 0% { transform: translateX(0); } 25% { transform: translateX(-5px); } 50% { transform: translateX(5px); } 75% { transform: translateX(-5px); } 100% { transform: translateX(0); } }
+
+        /* REKAP ITEMS */
+        .rekap-item { background: var(--bg-card); border-radius: 10px; padding: 15px; margin-bottom: 10px; border: 1px solid var(--border); border-left: 5px solid #ccc; position: relative; transition: all 0.3s; box-shadow: var(--shadow); }
+        .rekap-item.done { border-color: #c3e6cb; border-left-color: var(--green); background: rgba(37, 211, 102, 0.1); opacity: 0.9; }
+        .rekap-item.done .rekap-name { color: var(--green); }
+        .rekap-head { display: flex; justify-content: space-between; align-items:center; margin-bottom:8px; }
+        .rekap-name { font-size: 1.2rem; font-weight: 900; color: var(--text); }
+        .rekap-date { font-size: 0.75rem; color: var(--text-sec); font-weight: normal; display: block; margin-top: 2px; }
+        .item-list-row { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 5px; }
+        .thumb-wrap { position: relative; display: inline-block; cursor: pointer; min-width: 70px; transition: transform 0.2s; }
+        .thumb-wrap:hover { transform: scale(1.05); }
+        .thumb-small { width: 70px; height: 70px; border-radius: 5px; object-fit: cover; border: 1px solid #eee; }
+        .btn-reprint-small { position: absolute; bottom: 0; right: 0; background: rgba(0,0,0,0.7); color: white; border: none; font-size: 10px; padding: 2px 5px; border-radius: 4px 0 4px 0; cursor: pointer; z-index: 2; }
+        .edit-cue { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.05); display: flex; align-items: center; justify-content: center; font-size: 1.2rem; opacity: 0; transition: opacity 0.2s; border-radius: 5px; }
+        .thumb-wrap:hover .edit-cue { opacity: 1; background: rgba(0,0,0,0.3); color: white; }
+        .done-badge { display: none; background: var(--green); color: white; font-size: 10px; padding: 2px 6px; border-radius: 4px; margin-left: 10px; vertical-align: middle; }
+        .rekap-item.done .done-badge { display: inline-block; }
+        .btn-delete { background: var(--bg-card); color: var(--red); border: 1px solid var(--red); padding: 8px 15px; border-radius: 50px; font-weight: bold; cursor: pointer; font-size: 0.8rem; display: flex; align-items: center; gap: 5px; }
+
+        /* MODAL */
+        .modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 300; display: none; flex-direction: column; align-items: center; justify-content: center; backdrop-filter: blur(4px); transition: opacity 0.3s; }
+        .confirm-box { background: var(--bg-card); color: var(--text); padding: 25px; border-radius: 15px; width: 85%; max-width: 350px; text-align: center; max-height: 90vh; overflow-y: auto; box-shadow: 0 10px 40px rgba(0,0,0,0.3); animation: slideUp 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); border: 1px solid var(--border); }
+        @keyframes slideUp { from { transform: translateY(50px) scale(0.9); opacity: 0; } to { transform: translateY(0) scale(1); opacity: 1; } }
+
+        .confirm-details { background: var(--bg-hover); padding: 10px; margin: 15px 0; border-radius: 8px; text-align: left; }
+        .financial-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+        .financial-row input { width: 100px; padding: 5px; text-align: right; font-weight: bold; }
+        .grand-total { font-size: 1.4rem; color: var(--green); font-weight: 900; margin-top: 10px; padding-top: 10px; border-top: 2px dashed #ddd; }
+        .layout-btn-group { display:grid; grid-template-columns: 1fr 1fr; gap:10px; margin-top:10px; }
+        .btn-layout { padding:12px; border:1px solid var(--border); border-radius:8px; background:var(--bg-card); color:var(--text); font-weight:bold; cursor:pointer; display:flex; flex-direction:column; align-items:center; gap:5px; }
+        .btn-act { padding: 14px; border-radius: 50px; border: none; font-weight: bold; cursor: pointer; color: white; display: block; width: 100%; margin-bottom: 10px; transition: transform 0.1s; }
+        #imgResult { max-width: 90%; max-height: 50vh; border: 2px solid white; margin-bottom: 15px; box-shadow: 0 5px 15px rgba(0,0,0,0.3); }
+        
+        /* SETTINGS PANEL */
+        #panelSettings { display:none; background:var(--bg-hover); padding:15px; border-bottom:1px solid var(--border); animation: slideDown 0.3s; color: var(--text); }
+        @keyframes slideDown { from { transform: translateY(-10px); opacity:0; } to { transform:translateY(0); opacity:1; } }
+        
+        /* THEME SELECTOR BUTTONS */
+        .theme-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 15px; }
+        .theme-btn { padding:10px; border-radius:8px; border:2px solid var(--border); cursor:pointer; text-align:center; font-weight:bold; background:var(--bg-card); color:var(--text); display:flex; align-items:center; justify-content:center; gap:5px; }
+        .theme-btn.active { border-color:var(--primary); background:var(--bg-hover); color:var(--primary); }
+
+        .admin-toolbar { display:flex; flex-direction: column; gap:8px; margin-bottom:10px; padding-bottom:5px; }
+        .toolbar-row { display: flex; gap: 5px; overflow-x: auto; align-items: center; }
+        .admin-toolbar button, .admin-toolbar select, .admin-toolbar input { flex-shrink: 0; font-size: 0.9rem; padding: 8px 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg-card); color: var(--text); }
+        
+        .btn-reset-date { background: #ffebee !important; color: red !important; border: 1px solid #ffcdd2 !important; font-weight: bold; }
+
+        /* Custom Date Input */
+        .date-filter { font-family: inherit; }
+
+        #printArea { display: none; }
+        
+        /* --- CSS FLOAT CHAT --- */
+        .fab-chat-btn {
+            position: fixed; bottom: 90px; right: 20px;
+            width: 55px; height: 55px; background: var(--blue); color: white;
+            border-radius: 50%; box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+            display: flex; align-items: center; justify-content: center; font-size: 25px;
+            z-index: 290; border: none; transition: transform 0.2s;
+        }
+        .fab-chat-btn:active { transform: scale(0.9) rotate(-10deg); }
+        .chat-badge {
+            position: absolute; top: -5px; right: -5px;
+            background: red; color: white; border-radius: 50%;
+            width: 22px; height: 22px; font-size: 12px; font-weight: bold;
+            display: flex; align-items: center; justify-content: center; border: 2px solid white;
+            display: none;
+        }
+        
+        .chat-window {
+            position: fixed; bottom: 155px; right: 20px;
+            width: 320px; height: 450px;
+            background: var(--bg-card); color: var(--text); border-radius: 15px;
+            box-shadow: 0 5px 25px rgba(0,0,0,0.2);
+            z-index: 295; display: none; flex-direction: column;
+            overflow: hidden; border: 1px solid var(--border);
+            animation: popUp 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+        @media (max-width: 480px) {
+            .chat-window { width: 90%; right: 5%; bottom: 100px; height: 60vh; }
+        }
+        
+        .chat-header { background: var(--blue); color: white; padding: 10px 15px; font-weight: bold; display: flex; justify-content: space-between; align-items: center; }
+        .chat-body { flex: 1; background: var(--bg-hover); overflow-y: auto; padding: 10px; display: flex; flex-direction: column; gap: 8px; position: relative; }
+        
+        .chat-footer { background: var(--bg-card); padding: 8px; display: flex; gap: 8px; align-items: center; border-top: 1px solid var(--border); flex-direction: column; }
+        .chat-tools { display: flex; width: 100%; gap: 5px; align-items: center; }
+        .chat-footer input { border-radius: 20px; font-size: 0.9rem; padding: 8px 12px; flex: 1; background: var(--bg-input); }
+        .btn-attach { background: transparent; border: none; font-size: 1.2rem; cursor: pointer; color: var(--text-sec); padding: 5px; }
+        
+        /* Tombol Mic */
+        .btn-mic { background: var(--green); color: white; border: none; width: 35px; height: 35px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1rem; cursor: pointer; transition: 0.2s; }
+        .btn-mic.recording { background: red; animation: pulse 1s infinite; }
+        @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.1); } 100% { transform: scale(1); } }
+
+        .btn-send-mini { background: var(--blue); color: white; border: none; width: 35px; height: 35px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 1rem; }
+        
+        .bubble { padding: 8px 12px; border-radius: 10px; max-width: 80%; font-size: 0.9rem; word-wrap: break-word; position: relative; cursor: pointer; transition: background 0.2s; }
+        .bubble:active { filter: brightness(0.9); }
+        .bubble-me { background: #dcf8c6; align-self: flex-end; border-bottom-right-radius: 0; color: #333; }
+        .bubble-other { background: var(--bg-card); align-self: flex-start; border-bottom-left-radius: 0; color: var(--text); border:1px solid var(--border); }
+        .bubble-img { max-width: 100%; border-radius: 5px; margin-top: 5px; cursor: pointer; border: 1px solid #ccc; }
+        .bubble-audio { width: 200px; margin-top: 5px; }
+        .bubble-name { font-size: 0.65rem; font-weight: bold; color: var(--blue); margin-bottom: 2px; }
+        .bubble-time { font-size: 0.6rem; color: #888; text-align: right; margin-top: 2px; }
+
+        /* Menu Overlay untuk Edit/Hapus Chat */
+        #chatMenuOverlay {
+            display: none; position: absolute; top:0; left:0; width:100%; height:100%;
+            background: rgba(0,0,0,0.5); z-index: 300; justify-content:center; align-items:center; backdrop-filter: blur(2px);
+        }
+        .chat-menu-box {
+            background: var(--bg-card); color: var(--text); width: 80%; border-radius: 10px; overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2); animation: popUp 0.2s;
+        }
+        .chat-menu-item { padding: 15px; border-bottom: 1px solid var(--border); text-align:center; font-weight:bold; cursor:pointer; }
+        .chat-menu-item:active { background: var(--bg-hover); }
+        @keyframes popUp { from { transform: scale(0.8); opacity:0; } to { transform: scale(1); opacity:1; } }
+
+        /* Edit Mode UI */
+        .editing-indicator { width: 100%; background: #fff3cd; color: #856404; font-size: 0.75rem; padding: 4px; text-align: center; border-radius: 4px; display: none; margin-bottom: 5px; justify-content: space-between; align-items: center; }
+        
+        /* Typing Indicator */
+        .typing-status { font-size: 0.7rem; color: var(--text-sec); font-style: italic; margin-left: 10px; align-self: flex-start; margin-bottom: 5px; height: 15px; }
+        
+        /* SWEETALERT OVERRIDE FOR DARK MODE */
+        [data-theme="dark"] div:where(.swal2-popup) {
+            background: #1e1e1e !important;
+            color: #e0e0e0 !important;
+            border: 1px solid #333;
+        }
+        [data-theme="dark"] div:where(.swal2-title), [data-theme="dark"] div:where(.swal2-content) { color: #e0e0e0 !important; }
+
+        @media print {
+            @page { size: auto; margin: 0; }
+            body * { visibility: hidden; }
+            #printArea, #printArea * { visibility: visible; }
+            #printArea { position: absolute; left: 0; top: 0; width: 100%; display: flex; flex-direction: column; align-items: flex-start; margin: 0; padding: 0; }
+            .label-box { width: 100%; padding: 0; margin: 0; border: none; font-family: sans-serif; color: black; background: white; text-align: left; }
+            .lbl-name { font-size: 95pt; font-weight: 900; line-height: 0.8; margin: 0; padding: 0; text-transform: uppercase; word-wrap: break-word; }
+            .lbl-meta { font-size: 50pt; font-weight: bold; margin: 0; line-height: 1.0; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="printArea"></div>
+
+    <button class="fab-chat-btn" onclick="toggleChat(); vibrateBtn();">
+        💬
+        <div id="badgeChat" class="chat-badge">0</div>
+    </button>
+    
+    <div id="boxChat" class="chat-window">
+        <div id="chatMenuOverlay" onclick="closeChatMenu()">
+            <div class="chat-menu-box" onclick="event.stopPropagation()">
+                <div class="chat-menu-item" onclick="actionEdit()">✏️ Edit Pesan</div>
+                <div class="chat-menu-item" onclick="actionDelete()" style="color:red;">🗑️ Hapus Pesan</div>
+                <div class="chat-menu-item" style="color:#888; border:none;" onclick="closeChatMenu()">Batal</div>
+            </div>
+        </div>
+
+        <div class="chat-header">
+            <span>💬 Tim Chat</span>
+            <span style="cursor:pointer;" onclick="toggleChat(); vibrateBtn();">✖️</span>
+        </div>
+        <div id="chatContent" class="chat-body">
+            <div style="text-align:center; color:#999; font-size:0.8rem; margin-top:20px;">Memuat pesan...</div>
+        </div>
+        <div id="typingArea" class="typing-status"></div>
+        <div class="chat-footer">
+            <div id="editModeBar" class="editing-indicator">
+                <span>✏️ Mengedit Pesan...</span>
+                <span style="cursor:pointer; font-weight:bold;" onclick="cancelEdit()">✖</span>
+            </div>
+            <div class="chat-tools">
+                <button class="btn-attach" onclick="document.getElementById('fileChat').click(); vibrateBtn();">📎</button>
+                <input type="file" id="fileChat" style="display:none" onchange="handleChatFile()">
+                
+                <input type="text" id="inputChat" placeholder="Ketik pesan..." autocomplete="off" onkeypress="if(event.key==='Enter') sendChat()" oninput="handleTyping()">
+                
+                <button id="btnMic" class="btn-mic" onclick="toggleVoice(); vibrateBtn();">🎤</button>
+                <button id="btnSend" class="btn-send-mini" style="display:none;" onclick="sendChat(); vibrateBtn();">➤</button>
+            </div>
+        </div>
+        <div id="recIndicator" style="display:none; background:#ffebee; color:red; font-size:0.8rem; text-align:center; padding:5px;">
+            🔴 Sedang merekam... (Klik mic lagi untuk kirim)
+        </div>
+    </div>
+
+    <div class="header">
+        <div class="header-top">
+            <h1>🛡️ Kheyzha Admin V50</h1>
+            <div style="font-size:0.8rem; cursor:pointer;" onclick="toggleSettings(); vibrateBtn();">⚙️ Set</div>
+        </div>
+    </div>
+
+    <div id="miniDashboard" class="mini-dashboard">
+        <div class="dash-item">
+            <span class="dash-label">Omset Hari Ini</span>
+            <span id="dashTodayIncome" class="dash-val money">Rp 0</span>
+        </div>
+        <div class="dash-item" style="text-align:right;">
+            <span class="dash-label">👑 Top Host</span>
+            <span id="dashTopHost" class="dash-val top-host">-</span>
+        </div>
+    </div>
+
+    <div id="panelSettings">
+        
+        <label style="margin-bottom:8px; color:var(--primary);">🎨 Mode Tampilan</label>
+        <div class="theme-grid">
+            <div class="theme-btn" onclick="setTheme('')" title="Original">☀️ Original</div>
+            <div class="theme-btn" onclick="setTheme('dark')" title="Dark Mode" style="background:#333; color:white;">🌑 Dark Mode</div>
+        </div>
+
+        <label style="color:var(--primary);">👤 Nama Host / Kasir</label>
+        <input type="text" id="hostName" placeholder="Contoh: Admin 1" onchange="saveConfig()">
+        <small style="color:var(--text-sec); display:block; margin-bottom:15px;">Data penjualan akan tercatat atas nama ini.</small>
+
+        <label>Nama Toko</label>
+        <input type="text" id="storeName" onchange="saveConfig()">
+        
+        <label>Link Shopee</label>
+        <input type="text" id="shopLink" onchange="saveConfig()">
+        
+        <label>Template Kata-kata Share WA</label>
+        <textarea id="waTemplate" rows="5" onchange="saveConfig()" placeholder="Halo Kak..."></textarea>
+        
+        <label>Upload QRIS</label>
+        <input type="file" accept="image/*" onchange="handleQrisUpload(this)">
+        <img id="qrisPreview" style="width:50px;" src="">
+        <button onclick="clearQris()" style="font-size:0.8rem; color:red;">Hapus QRIS</button>
+        
+        <label style="margin-top:10px;">🖨️ Printer</label>
+        <div style="display:flex; align-items:center; gap:10px; margin-bottom:10px;">
+            <input type="checkbox" id="autoPrint" style="width:20px; height:20px;">
+            <span style="font-weight:bold;">Auto Print</span>
+        </div>
+        <div style="display:flex; align-items:center; gap:10px; margin-bottom:10px;">
+            <input type="checkbox" id="directMode" style="width:20px; height:20px;">
+            <span>Mode Sat-Set (RawBT)</span>
+        </div>
+
+        <label style="margin-top:10px;">Tombol Harga</label>
+        <div style="display:flex; gap:5px;">
+            <input type="number" id="newPriceInput" placeholder="15000">
+            <button onclick="addPrice()" style="background:var(--green); color:white; border:none; padding:0 15px; border-radius:8px;">+</button>
+        </div>
+        <small onclick="toggleEditPrice()" id="btnEditPrice" style="color:var(--text-sec); cursor:pointer; text-decoration:underline;">🗑️ Edit Harga</small>
+        
+        <div style="font-size:0.8rem; color:green; text-align:center; margin-top:20px;">🟢 Watchtower Active</div>
+    </div>
+
+    <div class="tabs">
+        <div class="tab" onclick="switchTab('rekap'); vibrateBtn();">📊 REKAP</div>
+        <div class="tab active" onclick="switchTab('input'); vibrateBtn();">✍️ INPUT</div>
+    </div>
+
+    <div id="view-input" class="view active">
+        <div class="card">
+            <div class="cam-box" onclick="document.getElementById('fileCam').click(); vibrateBtn();">
+                <img id="previewImg">
+                <div id="placeholderCam" class="cam-placeholder">📷 Foto Barang</div>
+            </div>
+            <input type="file" id="fileCam" accept="image/*" capture="environment" style="display:none" onchange="handleFile()">
+
+            <div class="input-row">
+                <label>Nama Pembeli</label>
+                <div class="input-group">
+                    <input type="text" id="nama" placeholder="Cth: Bunda Ani" list="listNama" autocomplete="off">
+                    <button class="btn-clear" onclick="clearName(); vibrateBtn();">X</button>
+                    <button id="btnLock" class="btn-lock" onclick="toggleLock(); vibrateBtn();">🔓</button>
+                </div>
+                <datalist id="listNama"></datalist>
+            </div>
+
+            <div class="input-row">
+                <label>Harga & Ket</label>
+                <div class="price-wrapper">
+                    <input type="number" id="harga" placeholder="0" style="font-weight:bold; color:var(--primary);">
+                    <button class="btn-000" onclick="addNol(); vibrateBtn();">+000</button>
+                </div>
+                <input type="text" id="ket" placeholder="Size / Warna" style="margin-top:5px;" list="listKet">
+                <datalist id="listKet"></datalist>
+                
+                <div class="price-grid" id="priceGrid"></div>
+            </div>
+        </div>
+        <div style="height:60px;"></div>
+        <button class="fab-save" onclick="simpanData(); vibrateBtn();">SIMPAN</button>
+    </div>
+
+    <div id="view-rekap" class="view">
+        <div class="admin-toolbar">
+            <div class="toolbar-row">
+                <select id="filterStatus" onchange="renderRekap()">
+                    <option value="all">Semua Status</option>
+                    <option value="pending">⏳ Belum Proses</option>
+                    <option value="done">✅ Sudah Proses</option>
+                </select>
+                <input type="date" id="filterDate" class="date-filter" onchange="renderRekap()">
+                <button class="btn-reset-date" onclick="resetDate(); vibrateBtn();">❌</button>
+            </div>
+            <div class="toolbar-row">
+                <input type="text" id="cari" placeholder="🔍 Cari nama..." onkeyup="handleSearch()" style="flex:1; min-width:100px;">
+                <button class="btn-lock" onclick="showLeaderboard(); vibrateBtn();">🏆</button>
+                <button class="btn-lock" onclick="showRecycleBin(); vibrateBtn();">🗑️</button>
+                <button class="btn-lock" onclick="exportPDF(); vibrateBtn();">📄 PDF</button>
+                <button class="btn-lock" onclick="showMergeModal(); vibrateBtn();">🔗 Gabung</button>
+            </div>
+        </div>
+        <div style="text-align:center; color:var(--text-sec); font-size:0.8rem; margin-bottom:10px;">Klik foto untuk edit data</div>
+        <div id="container-rekap"></div>
+    </div>
+
+    <div id="modalEditItem" class="modal">
+        <div class="confirm-box">
+            <h3>✏️ Edit Data</h3>
+            <input type="hidden" id="editId">
+            <input type="hidden" id="editFirebaseKey"> 
+            <div class="financial-row" style="margin-top:10px;">
+                <label style="width:60px;">Nama</label>
+                <input type="text" id="editNama" list="listNama" style="width:100%; text-align:left;">
+            </div>
+            <div class="financial-row">
+                <label style="width:60px;">Ket</label>
+                <input type="text" id="editKet" list="listKet" style="width:100%; text-align:left;">
+            </div>
+            <div class="financial-row">
+                <label style="width:60px;">Harga</label>
+                <input type="number" id="editHarga" style="width:100%; font-weight:bold;">
+            </div>
+            <div style="display:flex; gap:10px; margin-top:20px;">
+                <button class="btn-act" style="background:#eee; color:#333;" onclick="document.getElementById('modalEditItem').style.display='none'; vibrateBtn();">Batal</button>
+                <button class="btn-act" style="background:var(--primary);" onclick="saveEditItem(); vibrateBtn();">Simpan</button>
+            </div>
+            <button onclick="deleteItemFromEdit()" style="margin-top:15px; background:transparent; border:none; color:red; text-decoration:underline; font-size:0.9rem;">Hapus Item Ini</button>
+        </div>
+    </div>
+
+    <div id="modalConfirm" class="modal">
+        <div class="confirm-box">
+            <h2>⚠️ FINALISASI</h2>
+            <div class="confirm-details">
+                <div class="financial-row"><label>Nama</label><b id="confName"></b></div>
+                <div class="financial-row"><label>Item</label><b id="confCount"></b></div>
+                <hr>
+                <div class="financial-row"><label>Subtotal</label><span id="confSubtotal">0</span></div>
+                <div class="financial-row"><label>🚚 Ongkir</label><input type="number" id="inputOngkir" placeholder="0" onkeyup="updateGrandTotal()"></div>
+                <div class="financial-row"><label>✂️ Diskon</label><input type="number" id="inputDiskon" placeholder="0" style="color:red;" onkeyup="updateGrandTotal()"></div>
+                <div class="financial-row"><label>💰 Depo</label><input type="number" id="inputDepo" placeholder="0" style="color:blue;" onkeyup="updateGrandTotal()"></div>
+                
+                <div class="grand-total"><span id="confGrandTotal">Rp 0</span></div>
+            </div>
+            <div class="layout-btn-group">
+                <div class="btn-layout" onclick="proceedToResult('portrait'); vibrateBtn();"><div style="width:20px; height:30px; border:2px solid #333; background:#ddd;"></div><span>Portrait</span></div>
+                <div class="btn-layout" onclick="proceedToResult('landscape'); vibrateBtn();"><div style="width:30px; height:20px; border:2px solid #333; background:#ddd;"></div><span>Landscape</span></div>
+            </div>
+            <button class="btn-act" style="background:#ddd; color:#333; margin-top:10px;" onclick="closeConfirm(); vibrateBtn();">BATAL</button>
+        </div>
+    </div>
+
+    <div id="modalResult" class="modal" style="overflow-y:auto;">
+        <img id="imgResult">
+        <div style="width:90%; max-width:350px;">
+            <button class="btn-act" style="background:var(--green);" onclick="shareWhatsApp(); vibrateBtn();">Share WA</button>
+            <button class="btn-act" style="background:var(--yellow); color:#333;" onclick="simpanGambar(); vibrateBtn();">Simpan Gambar</button>
+            <button class="btn-act" style="background:var(--blue);" onclick="copyLinkBuyer(); vibrateBtn();">Copy Link</button>
+            <button class="btn-act" style="background:#333;" onclick="closeModal(); vibrateBtn();">Tutup</button>
+        </div>
+    </div>
+
+    <div id="modalLeaderboard" class="modal">
+        <div class="confirm-box">
+            <h3>🏆 Top Host Leaderboard</h3>
+            <div id="leaderboardList" style="text-align:left; margin-bottom:15px; max-height:50vh; overflow-y:auto;"></div>
+            <button class="btn-act" style="background:#333;" onclick="document.getElementById('modalLeaderboard').style.display='none'; vibrateBtn();">Tutup</button>
+        </div>
+    </div>
+
+    <div id="modalBin" class="modal">
+        <div class="confirm-box" style="width:95%; max-height:80vh;">
+            <h3>🗑️ Tong Sampah (Restore)</h3>
+            <p style="font-size:0.7rem; color:var(--text-sec);">Sampah > 7 hari akan dihapus otomatis.</p>
+            <div id="binList" style="text-align:left; margin-bottom:15px; max-height:50vh; overflow-y:auto;"></div>
+            <button class="btn-act" style="background:#333;" onclick="document.getElementById('modalBin').style.display='none'; vibrateBtn();">Tutup</button>
+        </div>
+    </div>
+
+    <div id="modalMerge" class="modal">
+        <div class="confirm-box">
+            <h3>🔗 Gabung Nota</h3>
+            <p style="font-size:0.8rem;">Pindahkan semua belanjaan DARI nama lama KE nama baru.</p>
+            <input type="text" id="mergeSource" placeholder="Nama LAMA (Asal)" list="listNama" style="margin-bottom:10px;">
+            <div style="margin:5px;">⬇️ DIPINDAH KE ⬇️</div>
+            <input type="text" id="mergeTarget" placeholder="Nama BARU (Tujuan)" list="listNama">
+            <br><br>
+            <button class="btn-act" onclick="processMerge()">PROSES GABUNG</button>
+            <button class="btn-act" style="background:#333; margin-top:5px;" onclick="document.getElementById('modalMerge').style.display='none'; vibrateBtn();">Batal</button>
+        </div>
+    </div>
+
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+    import { getDatabase, ref, push, remove, update, onValue, set } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyC-785Ro5n_oYuVaRslf83srv1jWOQlPKw",
+      authDomain: "kheyzhashop-6f967.firebaseapp.com",
+      databaseURL: "https://kheyzhashop-6f967-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "kheyzhashop-6f967",
+      storageBucket: "kheyzhashop-6f967.firebasestorage.app",
+      messagingSenderId: "406982387518",
+      appId: "1:406982387518:web:45c95d0be4797b165dae6f",
+      measurementId: "G-PEWV34QNN4"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+    const dbRef = ref(db, 'items');
+    const chatRef = ref(db, 'chats_v3'); 
+    const typingRef = ref(db, 'typing');
+
+    window.dbPush = (data) => push(dbRef, data);
+    window.dbRemove = (key) => remove(ref(db, 'items/' + key));
+    window.dbUpdate = (key, data) => update(ref(db, 'items/' + key), data);
+    window.chatUpdate = (key, data) => update(ref(db, 'chats_v3/' + key), data);
+    window.chatRemove = (key) => remove(ref(db, 'chats_v3/' + key));
+    window.setTyping = (name, status) => update(ref(db, 'typing/' + name), { status: status, time: Date.now() });
+    
+    // --- AUDIO NOTIF & RECORDER ---
+    const notifSound = new Audio("https://cdn.pixabay.com/download/audio/2022/10/30/audio_51033f7514.mp3?filename=notification-sound-7062.mp3");
+    
+    let mediaRecorder;
+    let audioChunks = [];
+    let isRecording = false;
+    window.editingKey = null;
+
+    // --- LOGIKA CHAT SEND ---
+    window.sendChat = () => {
+        let input = document.getElementById('inputChat');
+        let msg = input.value.trim();
+        let myName = document.getElementById('hostName').value || "Admin";
+
+        if(msg) {
+            if(window.editingKey) {
+                // UPDATE MODE
+                window.chatUpdate(window.editingKey, { msg: msg, isEdited: true });
+                window.cancelEdit();
+            } else {
+                // SEND NEW
+                push(chatRef, { sender: myName, msg: msg, type: 'text', time: Date.now() });
+            }
+            input.value = "";
+            window.setTyping(myName, false); 
+        }
+    };
+    
+    // --- EDIT & DELETE MENU LOGIC ---
+    let selectedChatKey = null;
+    let selectedChatMsg = "";
+
+    window.openChatMenu = (key, msg, isMe) => {
+        if(!isMe) return; // Hanya bisa edit pesan sendiri
+        selectedChatKey = key;
+        selectedChatMsg = msg;
+        document.getElementById('chatMenuOverlay').style.display = 'flex';
+        vibrateBtn();
+    };
+
+    window.closeChatMenu = () => {
+        document.getElementById('chatMenuOverlay').style.display = 'none';
+        selectedChatKey = null;
+    };
+
+    window.actionDelete = () => {
+        if(selectedChatKey) {
+            Swal.fire({
+                title: 'Hapus Pesan?',
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#d33',
+                confirmButtonText: 'Ya, Hapus'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    window.chatRemove(selectedChatKey);
+                    Swal.fire('Terhapus', '', 'success');
+                }
+            });
+        }
+        closeChatMenu();
+    };
+
+    window.actionEdit = () => {
+        if(selectedChatKey) {
+            window.editingKey = selectedChatKey;
+            document.getElementById('inputChat').value = selectedChatMsg;
+            document.getElementById('inputChat').focus();
+            document.getElementById('editModeBar').style.display = 'flex';
+        }
+        closeChatMenu();
+    };
+
+    window.cancelEdit = () => {
+        window.editingKey = null;
+        document.getElementById('inputChat').value = "";
+        document.getElementById('editModeBar').style.display = 'none';
+    };
+    
+    // --- TYPING INDICATOR LOGIC ---
+    let typingTimeout;
+    window.handleTyping = () => {
+        let myName = document.getElementById('hostName').value || "Admin";
+        window.setTyping(myName, true);
+        
+        clearTimeout(typingTimeout);
+        typingTimeout = setTimeout(() => {
+            window.setTyping(myName, false);
+        }, 1500);
+    };
+
+    // Listen Typing Users
+    onValue(typingRef, (snapshot) => {
+        const data = snapshot.val();
+        const typingDiv = document.getElementById('typingArea');
+        if(!typingDiv) return;
+        
+        let myName = document.getElementById('hostName').value || "Admin";
+        let typingUsers = [];
+        
+        if(data) {
+            const now = Date.now();
+            Object.keys(data).forEach(key => {
+                if(key !== myName && data[key].status && (now - data[key].time < 3000)) {
+                    typingUsers.push(key);
+                }
+            });
+        }
+        
+        if(typingUsers.length > 0) {
+            typingDiv.innerText = typingUsers.join(", ") + " sedang mengetik...";
+        } else {
+            typingDiv.innerText = "";
+        }
+    });
+
+    // --- VOICE NOTE LOGIC ---
+    window.toggleVoice = async () => {
+        if(!isRecording) {
+            try {
+                let stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                mediaRecorder = new MediaRecorder(stream);
+                audioChunks = [];
+                mediaRecorder.ondataavailable = event => { audioChunks.push(event.data); };
+                mediaRecorder.onstop = () => {
+                    let audioBlob = new Blob(audioChunks, { type: 'audio/mp3' });
+                    let reader = new FileReader();
+                    reader.readAsDataURL(audioBlob);
+                    reader.onloadend = () => {
+                        let base64Audio = reader.result;
+                        let myName = document.getElementById('hostName').value || "Admin";
+                        push(chatRef, { sender: myName, msg: base64Audio, type: 'audio', time: Date.now() });
+                    };
+                };
+                mediaRecorder.start();
+                isRecording = true;
+                document.getElementById('btnMic').classList.add('recording');
+                document.getElementById('recIndicator').style.display='block';
+            } catch(e) { Swal.fire("Gagal akses mikrofon."); }
+        } else {
+            mediaRecorder.stop();
+            isRecording = false;
+            document.getElementById('btnMic').classList.remove('recording');
+            document.getElementById('recIndicator').style.display='none';
+        }
+    };
+    
+    window.handleChatFile = () => {
+        let f = document.getElementById('fileChat').files[0];
+        if(!f) return;
+        let reader = new FileReader();
+        reader.onload = (e) => {
+            let myName = document.getElementById('hostName').value || "Admin";
+            if(f.type.startsWith('image/')) {
+                let img = new Image();
+                img.onload = () => {
+                    let c = document.createElement('canvas');
+                    let ctx = c.getContext('2d');
+                    let scale = 500/img.width; 
+                    c.width = 500; c.height = img.height*scale;
+                    ctx.drawImage(img,0,0,c.width,c.height);
+                    let base64 = c.toDataURL('image/jpeg', 0.6);
+                    push(chatRef, { sender: myName, msg: base64, type: 'image', time: Date.now() });
+                }
+                img.src = e.target.result;
+            } else { Swal.fire("Hanya gambar JPG/PNG."); }
+        };
+        reader.readAsDataURL(f);
+        document.getElementById('fileChat').value = ""; 
+    };
+    
+    // LISTEN CHAT
+    onValue(chatRef, (snapshot) => {
+        const data = snapshot.val();
+        const chatBox = document.getElementById('chatContent');
+        if(!chatBox) return;
+        
+        chatBox.innerHTML = "";
+        let isChatOpen = document.getElementById('boxChat').style.display === 'flex';
+        let myName = document.getElementById('hostName').value || "Admin";
+
+        if (data) {
+            // Ubah Object ke Array dengan Key biar bisa edit/hapus
+            let chats = Object.entries(data).map(([key, val]) => ({...val, key})).sort((a,b) => a.time - b.time).slice(-30);
+            
+            chats.forEach(c => {
+                let isMe = c.sender === myName;
+                let date = new Date(c.time);
+                let timeStr = date.getHours().toString().padStart(2,'0') + ":" + date.getMinutes().toString().padStart(2,'0');
+                
+                let content = "";
+                let clickAction = "";
+
+                if(c.type === 'image') {
+                    content = `<img src="${c.msg}" class="bubble-img" onclick="event.stopPropagation(); showImageFull(this.src)">`;
+                    // Image tidak bisa diedit teksnya, tapi bisa dihapus
+                    if(isMe) clickAction = `onclick="openChatMenu('${c.key}', '', true)"`;
+                } else if(c.type === 'audio') {
+                    content = `<audio controls src="${c.msg}" class="bubble-audio" onclick="event.stopPropagation()"></audio>`;
+                    if(isMe) clickAction = `onclick="openChatMenu('${c.key}', '', true)"`;
+                } else {
+                    // Text
+                    content = c.msg + (c.isEdited ? ' <span style="font-size:0.6rem; color:#888;">(diedit)</span>' : '');
+                    if(isMe) clickAction = `onclick="openChatMenu('${c.key}', '${c.msg.replace(/'/g, "\\'")}', true)"`;
+                }
+
+                let html = `
+                    <div class="bubble ${isMe ? 'bubble-me' : 'bubble-other'}" ${clickAction}>
+                        <div class="bubble-name">${isMe ? 'Anda' : c.sender}</div>
+                        ${content}
+                        <div class="bubble-time">${timeStr}</div>
+                    </div>`;
+                chatBox.innerHTML += html;
+            });
+            
+            if(!isChatOpen) {
+                let badge = document.getElementById('badgeChat');
+                if(chats.length > window.lastChatLen) {
+                    notifSound.play().catch(()=>{});
+                    badge.style.display = "flex";
+                    badge.innerText = "!";
+                }
+            } else {
+                chatBox.scrollTop = chatBox.scrollHeight;
+            }
+            window.lastChatLen = chats.length;
+        }
+    });
+
+    // --- LOGIKA UTAMA APLIKASI (ITEMS) ---
+    const soundEffect = new Audio("https://cdn.pixabay.com/download/audio/2022/03/15/audio_24351659a8.mp3?filename=coin-ring-1-44646.mp3");
+
+    onValue(dbRef, (snapshot) => {
+        let oldLength = window.localData ? window.localData.length : 0;
+        window.localData = [];
+        const data = snapshot.val();
+        const ONE_WEEK_MS = 7 * 24 * 60 * 60 * 1000;
+        const now = Date.now();
+        
+        if (data) {
+            Object.keys(data).forEach(key => {
+                let item = { ...data[key], firebaseKey: key };
+                if(item.isDeleted && item.deletedAt && (now - item.deletedAt > ONE_WEEK_MS)) {
+                    remove(ref(db, 'items/' + key));
+                } else {
+                    window.localData.push(item);
+                }
+            });
+        }
+        
+        if(window.localData.length > oldLength && oldLength !== 0) {
+            soundEffect.play().catch(e=>console.log("Audio play blocked"));
+            
+            Swal.fire({
+                toast: true,
+                position: 'top-end',
+                icon: 'success',
+                title: 'Pesanan Baru Masuk!',
+                showConfirmButton: false,
+                timer: 3000
+            });
+        }
+
+        if(window.renderRekap) window.renderRekap();
+        if(window.renderDatalist) window.renderDatalist();
+        if(window.updateMiniDashboard) window.updateMiniDashboard(); // Update Widget
+    });
+</script>
+
+<script>
+    let config, activeBuyerName="", activeItems=[], lastItem=null;
+    let isLocked=false, isEditPrice=false;
+    let processedBuyers = JSON.parse(localStorage.getItem('lr_processed_v35_fix')) || [];
+    window.localData = [];
+    window.lastChatLen = 0; 
+    
+    // --- HELPER FUNCTION UNTUK GETAR ---
+    function vibrateBtn() {
+        if(navigator.vibrate) navigator.vibrate(25);
+    }
+    
+    const DEFAULT_TEMPLATE = `Halo Kak! 👋
+Ini ya rekap foto pesanan dan total harganya dari Kheyzha Shop. 
+Tanggal: [Tanggal]
+
+Mohon dicek kembali ya, Kak.
+Total yang harus dibayarkan: Rp [Nominal]
+
+Boleh tolong segera diselesaikan pembayarannya agar pesanan bisa langsung kami proses/kirim. Ditunggu konfirmasinya ya.
+Terima kasih banyak sudah belanja di Kheyzha Shop! 🙏😊`;
+
+    // 1. Load config dari localStorage
+    let savedConfig = JSON.parse(localStorage.getItem('lr_config_v24')) || {};
+    
+    // 2. Merge dengan default values, tapi JANGAN timpa jika sudah ada
+    config = {
+        storeName: "Kheyzha Shop", 
+        shopLink: "", 
+        prices: [25000,35000,50000,75000,85000,100000], 
+        qris: null, 
+        autoPrint: false, 
+        directMode: false,
+        waTemplate: DEFAULT_TEMPLATE,
+        hostName: "Admin",
+        activeTheme: "",
+        ...savedConfig // Timpa default dengan yang tersimpan
+    };
+
+    // Pastikan WA Template tidak kosong jika user pernah menghapusnya secara tidak sengaja
+    // OPTIMIZATION: Check for falsy value and force default
+    if(!config.waTemplate) config.waTemplate = DEFAULT_TEMPLATE;
+
+    window.onload = async () => {
+        setTheme(config.activeTheme || ""); // Apply theme
+        loadSettingsUI(); 
+        renderPrices(); 
+    };
+    
+    // --- MINI DASHBOARD LOGIC (NEW) ---
+    window.updateMiniDashboard = () => {
+        let now = new Date();
+        let todayStr = now.toLocaleDateString('id-ID'); // Format: 28/12/2025 (atau sesuai locale)
+        
+        // Ambil data hari ini saja & tidak dihapus
+        let todayItems = window.localData.filter(i => !i.isDeleted && i.tgl && i.tgl.includes(todayStr.split('/')[0])); // Simple check tanggal
+        
+        // 1. Hitung Omset
+        let totalIncome = todayItems.reduce((sum, item) => sum + item.harga, 0);
+        
+        // 2. Cari Top Host
+        let hostStats = {};
+        todayItems.forEach(i => {
+            let h = i.host || "Anonim";
+            if(!hostStats[h]) hostStats[h] = 0;
+            hostStats[h] += i.harga;
+        });
+        
+        let topHostName = "-";
+        let topHostVal = 0;
+        
+        Object.keys(hostStats).forEach(h => {
+            if(hostStats[h] > topHostVal) {
+                topHostVal = hostStats[h];
+                topHostName = h;
+            }
+        });
+        
+        // Update DOM
+        // Format uang (2.500.000 -> 2.5jt biar pendek)
+        let displayIncome = "Rp " + totalIncome.toLocaleString();
+        if(totalIncome >= 1000000) displayIncome = (totalIncome/1000000).toFixed(1) + "jt";
+        else if(totalIncome >= 1000) displayIncome = (totalIncome/1000).toFixed(0) + "rb";
+        
+        document.getElementById('dashTodayIncome').innerText = displayIncome;
+        document.getElementById('dashTopHost').innerText = topHostName === '-' ? '-' : topHostName.substring(0, 10); // Limit panjang nama
+    };
+
+    // --- THEME ENGINE ---
+    window.setTheme = (themeName) => {
+        if(themeName === 'dark') {
+            document.documentElement.setAttribute('data-theme', 'dark');
+        } else {
+            document.documentElement.removeAttribute('data-theme');
+        }
+        
+        config.activeTheme = themeName;
+        saveConfig();
+        vibrateBtn();
+        
+        // Update Active Button UI
+        document.querySelectorAll('.theme-btn').forEach(btn => {
+            btn.classList.remove('active');
+            if(themeName === '' && btn.title === 'Original') btn.classList.add('active');
+            if(themeName === 'dark' && btn.title === 'Dark Mode') btn.classList.add('active');
+        });
+    }
+
+    // --- CHAT UI FUNCTIONS ---
+    function toggleChat() {
+        let box = document.getElementById('boxChat');
+        let badge = document.getElementById('badgeChat');
+        
+        if(box.style.display === 'flex') {
+            box.style.display = 'none';
+        } else {
+            box.style.display = 'flex';
+            badge.style.display = 'none'; 
+            let c = document.getElementById('chatContent');
+            c.scrollTop = c.scrollHeight;
+        }
+    }
+    
+    function showImageFull(src) {
+        let w = window.open("", "_blank");
+        w.document.write(`<img src="${src}" style="width:100%">`);
+    }
+
+    /* ========================================= */
+    /* ⚡ FUNGSI INPUT & SIMPAN ⚡ */
+    /* ========================================= */
+
+    async function simpanData() {
+        document.querySelectorAll('.input-error').forEach(e => e.classList.remove('input-error'));
+        let namaEl = document.getElementById('nama');
+        let hargaEl = document.getElementById('harga');
+        let previewImg = document.getElementById('previewImg');
+
+        let nama = namaEl.value.trim();
+        let harga = parseInt(hargaEl.value);
+        let ket = document.getElementById('ket').value.trim();
+        
+        if(!nama) { 
+            namaEl.classList.add('input-error'); 
+            Swal.fire({icon: 'error', title: 'Oops...', text: 'Nama pembeli wajib diisi!'});
+            vibrateBtn();
+            return; 
+        }
+        if(!harga) { 
+            hargaEl.classList.add('input-error'); 
+            Swal.fire({icon: 'error', title: 'Oops...', text: 'Harga wajib diisi!'});
+            vibrateBtn();
+            return; 
+        }
+        
+        let btnSave = document.querySelector('.fab-save');
+        btnSave.innerText = "🚀 Memproses...";
+        btnSave.disabled = true;
+
+        try {
+            let fotoFinal = "";
+            if(previewImg.src && previewImg.style.display !== 'none') {
+                let cvs = document.createElement('canvas'); // FIXED VAR NAME
+                let ctx = cvs.getContext('2d');
+                let imgObj = new Image();
+                imgObj.src = previewImg.src;
+                await new Promise(r => setTimeout(r, 50)); 
+                let scale = 300 / imgObj.width;
+                cvs.width = 300;
+                cvs.height = imgObj.height * scale;
+                ctx.drawImage(imgObj, 0, 0, cvs.width, cvs.height);
+                fotoFinal = cvs.toDataURL('image/jpeg', 0.4);
+            }
+
+            let item = { 
+                id: Date.now(), 
+                nama: nama, 
+                harga: harga, 
+                ket: ket, 
+                foto: fotoFinal, 
+                tgl: new Date().toLocaleString('id-ID'), // FORCE LOKAL AGAR TIDAK ISO
+                host: config.hostName || "Anonim", // Simpan nama Host
+                isDeleted: false
+            };
+            
+            let datePart = item.tgl.split(',')[0];
+            let keyGroup = item.nama + "##" + datePart;
+            processedBuyers = processedBuyers.filter(k => k !== keyGroup); // Hapus dari list done
+            localStorage.setItem('lr_processed_v35_fix', JSON.stringify(processedBuyers));
+
+            window.dbPush(item); 
+            
+            // SweetAlert Success
+            Swal.fire({
+                position: 'center',
+                icon: 'success',
+                title: 'Data Masuk!',
+                showConfirmButton: false,
+                timer: 1500
+            });
+
+            lastItem = item;
+            
+            document.getElementById('fileCam').value=''; 
+            document.getElementById('previewImg').style.display='none'; 
+            document.getElementById('placeholderCam').style.display='block';
+            document.getElementById('harga').value=''; 
+            document.getElementById('ket').value='';
+            
+            if(!isLocked) { 
+                document.getElementById('nama').value=''; 
+                document.getElementById('nama').focus(); 
+            } else { 
+                document.getElementById('fileCam').click(); 
+            }
+
+            if(document.getElementById('autoPrint').checked) handlePrintSelection(item);
+
+        } catch (error) {
+            console.error(error);
+            Swal.fire({icon: 'error', title: 'Gagal', text: error.message});
+        } finally {
+            btnSave.innerText = "SIMPAN";
+            btnSave.disabled = false;
+        }
+    }
+    
+    // --- HELPER CONVERT DATE ---
+    function parseDateToISO(dateString) {
+        if(!dateString) return "";
+        // Jika format ISO
+        if(dateString.includes('T')) return dateString.split('T')[0];
+
+        let partDate = dateString.split(',')[0].trim(); // "27/12/2025"
+        let parts = partDate.split('/'); // ["27", "12", "2025"]
+        if(parts.length === 3) {
+            let y = parts[2];
+            let m = parts[1].padStart(2, '0');
+            let d = parts[0].padStart(2, '0');
+            return `${y}-${m}-${d}`;
+        }
+        return "";
+    }
+    
+    // FUNGSI RESET TANGGAL
+    function resetDate() {
+        document.getElementById('filterDate').value = "";
+        renderRekap();
+    }
+
+    // --- OPTIMIZATION: Debounce Function to fix Slow Search ---
+    let searchTimeout;
+    window.handleSearch = () => {
+        clearTimeout(searchTimeout);
+        // Wait 300ms after user stops typing
+        searchTimeout = setTimeout(() => {
+            renderRekap();
+        }, 300);
+    }
+
+    // 🔥 LOGIKA RENDER REKAP (PERBAIKAN SEARCH & FILTER & DOM RENDER) 🔥
+    function renderRekap() { 
+        let div = document.getElementById('container-rekap'); 
+        // div.innerHTML = ""; // Don't clear immediately to reduce flicker
+        
+        let searchKey = document.getElementById('cari').value.toLowerCase(); 
+        let filterDateVal = document.getElementById('filterDate').value; 
+        let filterStatus = document.getElementById('filterStatus').value; 
+        
+        let activeData = window.localData.filter(i => !i.isDeleted); 
+
+        // 1. Filter Pencarian & Tanggal (KITA FILTER SEMUA DATA DULU)
+        activeData = activeData.filter(i => {
+            let matchSearch = i.nama.toLowerCase().includes(searchKey);
+            let matchDate = true;
+            if(filterDateVal) {
+                matchDate = parseDateToISO(i.tgl) === filterDateVal;
+            }
+            return matchSearch && matchDate;
+        });
+
+        // 2. Grouping Data (DIPERBAIKI LOGIKA DETEKSI TANGGAL/JAM)
+        let grouped = {}; 
+        activeData.forEach(i => {
+            let rawDate = i.tgl || "";
+            let datePart = rawDate;
+
+            // Logika Cerdas: Deteksi ISO vs Lokal
+            if(datePart.includes('T')) {
+                datePart = datePart.split('T')[0];
+            } else if(datePart.includes(',')) {
+                datePart = datePart.split(',')[0];
+            } else {
+                datePart = datePart.split(' ')[0];
+            }
+            datePart = datePart.trim();
+
+            let uniqueKey = i.nama.trim() + "##" + datePart;
+
+            if(!grouped[uniqueKey]) grouped[uniqueKey] = {
+                realName: i.nama, date: datePart, tot:0, items:[], keyGroup: uniqueKey, 
+                lastId: i.id 
+            }; 
+            grouped[uniqueKey].items.push(i); 
+            grouped[uniqueKey].tot += i.harga; 
+            if(i.id > grouped[uniqueKey].lastId) grouped[uniqueKey].lastId = i.id;
+        });
+
+        let groupArray = Object.values(grouped);
+        
+        // 3. Filter Status (Pending / Done)
+        if(filterStatus === 'pending') {
+            groupArray = groupArray.filter(g => !processedBuyers.includes(g.keyGroup));
+        } else if(filterStatus === 'done') {
+            groupArray = groupArray.filter(g => processedBuyers.includes(g.keyGroup));
+        }
+
+        // 4. Sorting
+        groupArray.sort((a,b) => b.lastId - a.lastId);
+
+        // 5. Limit 30 Data (HANYA JIKA TIDAK ADA FILTER APAPUN)
+        let isLimiting = false;
+        if(searchKey === "" && !filterDateVal && filterStatus === 'all') {
+            if(groupArray.length > 30) isLimiting = true;
+            groupArray = groupArray.slice(0, 30);
+        }
+
+        // 6. Render HTML (OPTIMIZED: Use MAP and JOIN instead of repeated innerHTML +=)
+        if(groupArray.length === 0) {
+            div.innerHTML = "<div style='text-align:center; padding:20px; color:#999;'>Tidak ada data ditemukan.</div>";
+            return;
+        }
+
+        const renderItemHTML = (d) => {
+            let isDone = processedBuyers.includes(d.keyGroup);
+            let doneClass = isDone ? 'done' : '';
+            let hostDisplay = d.items[0].host || "-";
+            
+            // Build thumbnails array string
+            let thumbs = d.items.map(x => `
+                <div class="thumb-wrap">
+                    <img src="${x.foto}" class="thumb-small" loading="lazy" onclick="openEditItem('${x.id}'); vibrateBtn();">
+                    <div class="edit-cue" onclick="openEditItem('${x.id}'); vibrateBtn();">✏️</div>
+                    <button class="btn-reprint-small" onclick="event.stopPropagation(); handlePrintSelection({nama:'${d.realName}', ket:'${x.ket||''}'}); vibrateBtn();">🖨️</button>
+                </div>`).join(''); 
+            
+            return `
+                <div class="rekap-item ${doneClass}">
+                    <div class="rekap-head">
+                        <div>
+                            <span class="rekap-name">${d.realName} ${isDone ? '<span class="done-badge">✅ PROSES</span>' : ''}</span>
+                            <span class="rekap-date">📅 ${d.date} • 👤 ${hostDisplay}</span>
+                        </div>
+                        <b>Rp ${d.tot.toLocaleString()}</b>
+                    </div>
+                    <div class="item-list-row">${thumbs}</div>
+                    <div style="margin-top:5px; display:flex; justify-content:flex-end; gap:10px;">
+                        ${isDone ? `<button onclick="unmarkDone('${d.keyGroup}'); vibrateBtn();" style="background:transparent; border:1px solid #ccc; border-radius:10px; padding:8px; font-size:0.7rem; cursor:pointer; color:var(--text);">Ulang</button>` : ''}
+                        <button class="btn-delete" onclick="deleteBuyer('${d.realName}')">🗑️ HAPUS</button>
+                        <button class="btn-act" style="background:#333; width:auto; display:inline-block; padding:8px 15px;" onclick="confirmStruk('${d.keyGroup}'); vibrateBtn();">🧾 PROSES</button>
+                    </div>
+                </div>`; 
+        };
+
+        // Combine all HTML strings into one massive string
+        let allHtml = groupArray.map(d => renderItemHTML(d)).join('');
+        
+        if(isLimiting) {
+            allHtml += `<div style="text-align:center; padding:20px; color:var(--text-sec); font-size:0.8rem;">--- Menampilkan 30 Data Terbaru (Gunakan Cari/Filter untuk data lama) ---</div>`;
+        }
+
+        // Perform DOM update ONLY ONCE
+        div.innerHTML = allHtml;
+    }
+    
+    // SOFT DELETE (With Timestamp) - SWEET ALERT
+    async function deleteBuyer(n) {
+        vibrateBtn();
+        const result = await Swal.fire({
+            title: 'Hapus Data?',
+            text: `Data atas nama "${n}" akan masuk tong sampah.`,
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#dc3545',
+            cancelButtonColor: '#333',
+            confirmButtonText: 'Ya, Hapus!'
+        });
+
+        if (result.isConfirmed) {
+            let itemsToDelete = window.localData.filter(i => i.nama === n && !i.isDeleted);
+            for(let item of itemsToDelete) { 
+                if(item.firebaseKey) window.dbUpdate(item.firebaseKey, { isDeleted: true, deletedAt: Date.now() }); 
+            }
+            Swal.fire('Terhapus!', 'Data telah dihapus.', 'success');
+        }
+    }
+
+    /* --- ADMIN FEATURES --- */
+    function showRecycleBin() {
+        let div = document.getElementById('binList'); div.innerHTML = "";
+        let deletedItems = window.localData.filter(i => i.isDeleted).sort((a,b)=>b.id-a.id);
+        
+        if(deletedItems.length === 0) div.innerHTML = "<p style='text-align:center; color:#888;'>Tong sampah kosong.</p>";
+        
+        // Optimized loop
+        let html = deletedItems.map(i => `
+            <div style="background:#ffebee; padding:10px; margin-bottom:5px; border-radius:5px; display:flex; justify-content:space-between; align-items:center; color:#333;">
+                <div>
+                    <b>${i.nama}</b> (${i.ket || '-'})<br>
+                    <small>Rp ${i.harga.toLocaleString()}</small>
+                </div>
+                <button onclick="restoreItem('${i.firebaseKey}'); vibrateBtn();" style="background:green; color:white; border:none; padding:5px 10px; border-radius:5px;">Pulihkan</button>
+            </div>`).join('');
+            
+        div.innerHTML = html;
+        document.getElementById('modalBin').style.display = 'flex';
+    }
+
+    function restoreItem(key) {
+        window.dbUpdate(key, { isDeleted: false });
+        showRecycleBin(); 
+    }
+
+    function showLeaderboard() {
+        let stats = {};
+        let activeData = window.localData.filter(i => !i.isDeleted);
+        activeData.forEach(i => {
+            let h = i.host || "Anonim";
+            if(!stats[h]) stats[h] = { count:0, omset:0 };
+            stats[h].count++;
+            stats[h].omset += i.harga;
+        });
+
+        let html = `<table style="width:100%; border-collapse:collapse;">
+            <tr style="background:#eee; color:#333;"><th style="padding:5px; text-align:left;">Host</th><th style="padding:5px;">Pcs</th><th style="padding:5px; text-align:right;">Omset</th></tr>`;
+        
+        Object.keys(stats).sort((a,b) => stats[b].omset - stats[a].omset).forEach(h => {
+            html += `
+            <tr style="border-bottom:1px solid #ddd;">
+                <td style="padding:8px;">${h}</td>
+                <td style="padding:8px; text-align:center;">${stats[h].count}</td>
+                <td style="padding:8px; text-align:right; font-weight:bold;">${(stats[h].omset/1000).toFixed(0)}k</td>
+            </tr>`;
+        });
+        html += `</table>`;
+        document.getElementById('leaderboardList').innerHTML = html;
+        document.getElementById('modalLeaderboard').style.display = 'flex';
+    }
+
+    function showMergeModal() { document.getElementById('modalMerge').style.display='flex'; }
+
+    function processMerge() {
+        vibrateBtn();
+        let oldName = document.getElementById('mergeSource').value.trim();
+        let newName = document.getElementById('mergeTarget').value.trim();
+        
+        if(!oldName || !newName) return Swal.fire("Isi kedua nama!");
+        let targets = window.localData.filter(i => i.nama === oldName && !i.isDeleted);
+        
+        if(targets.length === 0) return Swal.fire("Nama lama tidak ditemukan datanya.");
+        
+        Swal.fire({
+            title: 'Gabung Nota?',
+            text: `Yakin pindahkan ${targets.length} item dari "${oldName}" ke "${newName}"?`,
+            icon: 'question',
+            showCancelButton: true,
+            confirmButtonText: 'Ya, Gabung!'
+        }).then((result) => {
+            if(result.isConfirmed) {
+                targets.forEach(item => {
+                    window.dbUpdate(item.firebaseKey, { nama: newName });
+                });
+                Swal.fire("Sukses!", "Nota berhasil digabung.", "success");
+                document.getElementById('modalMerge').style.display='none';
+            }
+        });
+    }
+
+    // PDF EXPORT (AUTO ALL if Date is Empty)
+    function exportPDF() {
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF();
+        
+        let nowStr = new Date().toLocaleString();
+        let fileNameDate = new Date().toISOString().split('T')[0];
+
+        doc.text(`Laporan Penjualan - ${config.storeName}`, 14, 20);
+        doc.setFontSize(10);
+        doc.text(`Dicetak: ${nowStr}`, 14, 26);
+        
+        let groupedData = {};
+        // Ambil data yang TIDAK dihapus
+        let activeData = window.localData.filter(i => !i.isDeleted).sort((a,b)=>b.id-a.id);
+        
+        // Filter Tanggal (Hanya jika diisi, jika kosong ambil SEMUA)
+        let filterDateVal = document.getElementById('filterDate').value; 
+        if(filterDateVal) {
+             activeData = activeData.filter(i => parseDateToISO(i.tgl) === filterDateVal);
+        }
+        // Filter Status (Hanya jika diisi, jika all ambil SEMUA)
+        let filterStatus = document.getElementById('filterStatus').value;
+        if(filterStatus === 'pending') {
+             activeData = activeData.filter(i => !processedBuyers.includes(i.nama + "##" + (i.tgl?i.tgl.split(',')[0]:'')));
+        } else if(filterStatus === 'done') {
+             activeData = activeData.filter(i => processedBuyers.includes(i.nama + "##" + (i.tgl?i.tgl.split(',')[0]:'')));
+        }
+        
+        activeData.forEach(i => {
+            let datePart = i.tgl ? i.tgl.split(',')[0] : 'Unknown';
+            let key = i.nama + " (" + datePart + ")";
+            
+            if(!groupedData[key]) {
+                groupedData[key] = {
+                    date: datePart,
+                    name: i.nama,
+                    host: i.host || '-',
+                    qty: 0,
+                    total: 0
+                };
+            }
+            groupedData[key].qty++;
+            groupedData[key].total += i.harga;
+        });
+
+        let tableData = [];
+        let grandTotal = 0;
+        
+        Object.values(groupedData).forEach(g => {
+            tableData.push([
+                g.date,
+                g.name,
+                g.host,
+                g.qty + " Pcs",
+                "Rp " + g.total.toLocaleString()
+            ]);
+            grandTotal += g.total;
+        });
+        
+        tableData.push(["", "", "", "GRAND TOTAL", "Rp " + grandTotal.toLocaleString()]);
+
+        doc.autoTable({
+            head: [['Tanggal', 'Nama Pembeli', 'Host/Kasir', 'Jml Item', 'Total']],
+            body: tableData,
+            startY: 35,
+            theme: 'grid',
+            headStyles: { fillColor: [238, 77, 45] }, 
+            columnStyles: {
+                3: { halign: 'center' },
+                4: { halign: 'right', fontStyle: 'bold' }
+            },
+            didParseCell: function (data) {
+                if (data.row.index === tableData.length - 1) {
+                    data.cell.styles.fontStyle = 'bold';
+                    data.cell.styles.fillColor = [220, 220, 220];
+                }
+            }
+        });
+        
+        let nameSuffix = filterDateVal ? filterDateVal : "ALL_DATA";
+        doc.save(`Laporan_${nameSuffix}.pdf`);
+    }
+
+    /* --- BASIC FUNCTIONS --- */
+    function unmarkDone(key) { 
+        processedBuyers = processedBuyers.filter(x => x !== key); 
+        localStorage.setItem('lr_processed_v35_fix', JSON.stringify(processedBuyers)); 
+        renderRekap(); 
+    }
+    function markAsDone(key) { 
+        if(!processedBuyers.includes(key)) { 
+            processedBuyers.push(key); 
+            localStorage.setItem('lr_processed_v35_fix', JSON.stringify(processedBuyers)); 
+        } 
+        renderRekap(); 
+    }
+    
+    function openEditItem(id) {
+        let item = window.localData.find(i => i.id == id); 
+        if(!item) return;
+        document.getElementById('editId').value = item.id;
+        document.getElementById('editFirebaseKey').value = item.firebaseKey; 
+        document.getElementById('editNama').value = item.nama;
+        document.getElementById('editKet').value = item.ket;
+        document.getElementById('editHarga').value = item.harga;
+        document.getElementById('modalEditItem').style.display = 'flex';
+    }
+
+    async function saveEditItem() {
+        let key = document.getElementById('editFirebaseKey').value;
+        if(key) {
+            let newData = {
+                nama: document.getElementById('editNama').value.trim(),
+                ket: document.getElementById('editKet').value.trim(),
+                harga: parseInt(document.getElementById('editHarga').value)
+            };
+            if(!newData.nama || !newData.harga) { Swal.fire("Nama/Harga tidak boleh kosong"); return; }
+            window.dbUpdate(key, newData); 
+            document.getElementById('modalEditItem').style.display = 'none';
+        }
+    }
+
+    async function deleteItemFromEdit() {
+        const result = await Swal.fire({
+            title: 'Hapus Item?',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#d33',
+            confirmButtonText: 'Ya, Hapus'
+        });
+        
+        if(result.isConfirmed) {
+            let key = document.getElementById('editFirebaseKey').value;
+            if(key) window.dbUpdate(key, { isDeleted: true, deletedAt: Date.now() }); 
+            document.getElementById('modalEditItem').style.display = 'none';
+            Swal.fire("Terhapus", "", "success");
+        }
+    }
+
+    function renderPrices() { document.getElementById('priceGrid').innerHTML = config.prices.map((p,i)=>`<div class="p-btn-wrap"><button class="p-btn" onclick="if(!isEditPrice){document.getElementById('harga').value=${p}; vibrateBtn(); }">${p/1000}k</button><button class="p-del" onclick="removePrice(${i}); vibrateBtn();">X</button></div>`).join(''); let pGrid = document.getElementById('priceGrid'); if(isEditPrice) pGrid.classList.add('edit-mode'); else pGrid.classList.remove('edit-mode'); }
+    function addPrice() { let p = parseInt(document.getElementById('newPriceInput').value); if(p && !config.prices.includes(p)) { config.prices.push(p); config.prices.sort((a,b)=>a-b); saveConfig(); renderPrices(); document.getElementById('newPriceInput').value = ""; } }
+    
+    function removePrice(index) { 
+        Swal.fire({
+            title: "Hapus tombol harga?",
+            showCancelButton: true,
+            confirmButtonText: "Ya"
+        }).then((res) => {
+            if(res.isConfirmed) {
+                config.prices.splice(index, 1); saveConfig(); renderPrices();
+            }
+        });
+    }
+    
+    function toggleEditPrice() { isEditPrice = !isEditPrice; renderPrices(); }
+    function handleFile() { let f = document.getElementById('fileCam').files[0]; if(!f) return; let r = new FileReader(); r.onload = e => { let img = new Image(); img.onload = () => { let cvs = document.createElement('canvas'); let ctx = cvs.getContext('2d'); let scale = 400/img.width; cvs.width=400; cvs.height=img.height*scale; ctx.drawImage(img,0,0,cvs.width,cvs.height); document.getElementById('previewImg').src = cvs.toDataURL('image/jpeg', 0.6); document.getElementById('previewImg').style.display='block'; document.getElementById('placeholderCam').style.display='block'; document.getElementById('placeholderCam').innerText='Ganti Foto'; if(document.getElementById('nama').value) document.getElementById('harga').focus(); }; img.src = e.target.result; }; r.readAsDataURL(f); }
+    
+    function loadSettingsUI() { 
+        document.getElementById('storeName').value = config.storeName; 
+        document.getElementById('shopLink').value = config.shopLink; 
+        document.getElementById('autoPrint').checked = config.autoPrint; 
+        document.getElementById('directMode').checked = config.directMode; 
+        if(config.qris) document.getElementById('qrisPreview').src = config.qris;
+        
+        // FIX: Ensure if value is empty/null, we put the DEFAULT_TEMPLATE
+        let templateVal = config.waTemplate;
+        if(!templateVal) templateVal = DEFAULT_TEMPLATE;
+        document.getElementById('waTemplate').value = templateVal;
+
+        if(config.hostName) document.getElementById('hostName').value = config.hostName;
+        
+        // Update Theme Button
+        setTheme(config.activeTheme || "");
+    }
+    
+    function saveConfig() { 
+        config.storeName = document.getElementById('storeName').value; 
+        config.shopLink = document.getElementById('shopLink').value; 
+        config.autoPrint = document.getElementById('autoPrint').checked; 
+        config.directMode = document.getElementById('directMode').checked; 
+        config.waTemplate = document.getElementById('waTemplate').value;
+        config.hostName = document.getElementById('hostName').value;
+        localStorage.setItem('lr_config_v24', JSON.stringify(config)); 
+    }
+    
+    function toggleSettings() { let p=document.getElementById('panelSettings'); p.style.display=p.style.display==='none'?'block':'none'; }
+    function closeModal() { document.getElementById('modalResult').style.display='none'; }
+    function closeConfirm() { document.getElementById('modalConfirm').style.display='none'; }
+    function addNol() { document.getElementById('harga').value += "000"; }
+    function toggleLock() { isLocked = !isLocked; document.getElementById('btnLock').classList.toggle('locked'); }
+    function handleQrisUpload(input) { let f=input.files[0]; if(f) { let r=new FileReader(); r.onload=e=>{config.qris=e.target.result; document.getElementById('qrisPreview').src=config.qris; saveConfig();}; r.readAsDataURL(f); }}
+    function clearQris() { config.qris=null; document.getElementById('qrisPreview').src=""; saveConfig(); }
+    function clearName() { document.getElementById('nama').value = ''; document.getElementById('nama').focus(); }
+    function renderDatalist() { 
+        let sName = new Set(window.localData.map(i=>i.nama)); document.getElementById('listNama').innerHTML=Array.from(sName).map(n=>`<option value="${n}">`).join(''); 
+        let sKet = new Set(window.localData.map(i=>i.ket).filter(k=>k)); document.getElementById('listKet').innerHTML=Array.from(sKet).map(n=>`<option value="${n}">`).join(''); 
+    }
+    
+    function switchTab(t) { 
+        document.querySelectorAll('.view').forEach(v=>v.classList.remove('active')); 
+        document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active')); 
+        document.getElementById('view-'+t).classList.add('active'); 
+        document.querySelector(`.tab[onclick="switchTab('${t}'); vibrateBtn();"]`).classList.add('active'); 
+        if(t==='rekap') renderRekap(); 
+    }
+    
+    function confirmStruk(keyGroup) { 
+        activeKeyGroup = keyGroup;
+        let parts = keyGroup.split('##');
+        let n = parts[0]; 
+        let tgl = parts[1]; 
+        activeBuyerName = n; 
+        activeItems = window.localData.filter(i => {
+            // PERBAIKAN FILTER LOGIC AGAR COCOK DENGAN REKAP
+            let rawDate = i.tgl || "";
+            let itemDate = rawDate;
+            if(itemDate.includes('T')) itemDate = itemDate.split('T')[0];
+            else if(itemDate.includes(',')) itemDate = itemDate.split(',')[0];
+            else itemDate = itemDate.split(' ')[0];
+            
+            return i.nama.trim() === n && itemDate.trim() === tgl && !i.isDeleted;
+        }); 
+        
+        let sub = activeItems.reduce((a,b)=>a+b.harga,0); 
+        document.getElementById('confName').innerText=n; 
+        document.getElementById('confCount').innerText=activeItems.length; 
+        document.getElementById('confSubtotal').innerText="Rp "+sub.toLocaleString(); 
+        document.getElementById('inputOngkir').value = ""; document.getElementById('inputDiskon').value = ""; document.getElementById('inputDepo').value = "";
+        document.getElementById('modalConfirm').style.display='flex'; 
+        updateGrandTotal(); 
+    }
+    
+    function updateGrandTotal() { 
+        let sub = activeItems.reduce((a,b)=>a+b.harga,0); 
+        let ong = parseInt(document.getElementById('inputOngkir').value)||0; 
+        let disc = parseInt(document.getElementById('inputDiskon').value)||0; 
+        let depo = parseInt(document.getElementById('inputDepo').value)||0; 
+        let grandTotal = sub + ong - disc - depo; 
+        document.getElementById('confGrandTotal').innerText = "Rp " + grandTotal.toLocaleString(); 
+    }
+    
+    function proceedToResult(mode) { 
+        closeConfirm(); 
+        let ong = parseInt(document.getElementById('inputOngkir').value)||0; 
+        let disc = parseInt(document.getElementById('inputDiskon').value)||0; 
+        let depo = parseInt(document.getElementById('inputDepo').value)||0; 
+        window.currentGrandTotal = (activeItems.reduce((a,b)=>a+b.harga,0) + ong - disc - depo).toLocaleString(); 
+        generateStrukImage(mode, ong, disc, depo); 
+        document.getElementById('modalResult').style.display='flex'; 
+    }
+    
+    function wrapText(ctx, text, x, y, maxWidth, lineHeight) {
+        let lines = text.split('\n'); let currentY = y;
+        lines.forEach(line => {
+             let words = line.split(' '); let currentLine = '';
+             for(let n = 0; n < words.length; n++) {
+                 let testLine = currentLine + words[n] + ' '; let metrics = ctx.measureText(testLine); let testWidth = metrics.width;
+                 if (testWidth > maxWidth && n > 0) { ctx.fillText(currentLine, x, currentY); currentLine = words[n] + ' '; currentY += lineHeight; } else { currentLine = testLine; }
+             }
+             ctx.fillText(currentLine, x, currentY); currentY += lineHeight;
+        });
+        return currentY; 
+    }
+
+    function getWrapHeight(ctx, text, maxWidth, lineHeight) {
+        let lines = text.split('\n'); let h = 0;
+        lines.forEach(line => {
+             let words = line.split(' '); let currentLine = '';
+             for(let n = 0; n < words.length; n++) {
+                 let testLine = currentLine + words[n] + ' '; let metrics = ctx.measureText(testLine);
+                 if (metrics.width > maxWidth && n > 0) { currentLine = words[n] + ' '; h += lineHeight; } else { currentLine = testLine; }
+             }
+             h += lineHeight;
+        });
+        return h;
+    }
+    
+    function generateStrukImage(mode, ongkir, diskon, depo) {
+        let items = activeItems.sort((a,b)=>a.id-b.id);
+        let subtotal = items.reduce((a,b)=>a+b.harga,0);
+        let grandTotal = subtotal + ongkir - diskon - depo;
+        let dateNow = new Date().toLocaleDateString('id-ID', {weekday:'long', year:'numeric', month:'long', day:'numeric'});
+
+        let msg = config.waTemplate.replace('[Nominal]', "Rp "+grandTotal.toLocaleString()).replace('[Tanggal]', dateNow);
+
+        let cvs = document.createElement('canvas'); let ctx = cvs.getContext('2d');
+        let isLand = mode === 'landscape';
+        let w = isLand ? 900 : 600; let gap = 20;
+        let col = isLand ? (items.length > 4 ? 4 : (items.length < 2 ? 1 : items.length)) : (items.length <= 3 ? 1 : 2);
+        let imgSize = (w - (col+1)*gap) / col; let rowH = imgSize + 80; 
+        let headerH = 180; 
+        let contentH = Math.ceil(items.length/col) * rowH; 
+        
+        ctx.font = "italic 20px Arial";
+        let textH = getWrapHeight(ctx, msg, w-40, 30);
+        let footerH = 150 + textH + (config.qris ? 350 : 0); 
+        
+        cvs.width = w; cvs.height = headerH + contentH + footerH;
+        
+        ctx.fillStyle = "white"; ctx.fillRect(0,0,w,cvs.height); ctx.fillStyle = "#ee4d2d"; ctx.fillRect(0,0,w,80);
+        ctx.fillStyle = "white"; ctx.font = "bold 30px Arial"; ctx.textAlign="center"; ctx.fillText(config.storeName.toUpperCase(), w/2, 50);
+        
+        ctx.fillStyle = "#555"; ctx.font = "italic 18px Arial"; ctx.fillText(dateNow, w/2, 100);
+
+        ctx.fillStyle = "#333"; ctx.textAlign="left"; ctx.font = "bold 28px Arial"; ctx.fillText("Pembeli: " + activeBuyerName, 20, 150);
+        
+        let loaded = 0;
+        const done = () => {
+            let yF = headerH + contentH + 30;
+            ctx.beginPath(); ctx.moveTo(20,yF); ctx.lineTo(w-20,yF); ctx.stroke();
+            ctx.textAlign="right"; ctx.fillStyle="#ee4d2d"; ctx.font="bold 40px Arial"; 
+            ctx.fillText("Total: Rp "+grandTotal.toLocaleString(), w-20, yF + 60);
+
+            ctx.textAlign="center"; ctx.fillStyle="#333"; ctx.font="italic 20px Arial";
+            let lastY = wrapText(ctx, msg, w/2, yF + 120, w-40, 30);
+
+            if(config.qris) { let qImg = new Image(); qImg.onload = () => { ctx.drawImage(qImg, (w-250)/2, lastY + 20, 250, 250); document.getElementById('imgResult').src = cvs.toDataURL('image/jpeg', 0.8); }; qImg.onerror = () => { document.getElementById('imgResult').src = cvs.toDataURL('image/jpeg', 0.8); }; qImg.src = config.qris; } else { document.getElementById('imgResult').src = cvs.toDataURL('image/jpeg', 0.8); }
+        };
+        if(items.length===0) done();
+        items.forEach((item, idx) => {
+            let img = new Image();
+            img.setAttribute('crossOrigin', 'anonymous');
+            img.onload = () => {
+                let r = Math.floor(idx/col); let c = idx%col; let x = gap + c * (imgSize + gap); let y = headerH + r * rowH;
+                ctx.drawImage(img, x, y, imgSize, imgSize);
+                ctx.textAlign="center"; ctx.fillStyle="black"; ctx.font="bold 20px Arial"; ctx.fillText("Rp "+item.harga.toLocaleString(), x+imgSize/2, y+imgSize+25);
+                if(item.ket) { ctx.fillStyle="#555"; ctx.font="14px Arial"; ctx.fillText(item.ket, x+imgSize/2, y+imgSize+45); }
+                loaded++; if(loaded===items.length) done();
+            }; 
+            img.onerror = () => { loaded++; if(loaded===items.length) done(); };
+            img.src = item.foto;
+        });
+    }
+    
+    function copyLinkBuyer() { let d = { n: activeBuyerName, s: config.storeName, l: config.shopLink, i: activeItems.map(x=>({nm: x.ket||x.nama, h: x.harga})) }; let url = window.location.href.split('?')[0] + "?data=" + btoa(unescape(encodeURIComponent(JSON.stringify(d)))); navigator.clipboard.writeText(url).then(()=>Swal.fire("Link Tersalin!", "", "success")); }
+    
+    async function shareWhatsApp() { 
+        markAsDone(activeKeyGroup); 
+        if(navigator.share) { 
+            let dateNow = new Date().toLocaleDateString('id-ID', {weekday:'long', year:'numeric', month:'long', day:'numeric'});
+            let msg = config.waTemplate.replace('[Nominal]', window.currentGrandTotal || "0").replace('[Tanggal]', dateNow);
+            let blob = await (await fetch(document.getElementById('imgResult').src)).blob(); 
+            navigator.share({ files: [new File([blob], "rekap.jpg", {type:"image/jpeg"})], text: msg }); 
+        } else { Swal.fire("Browser tidak support share."); }
+    }
+    
+    function simpanGambar() { 
+        markAsDone(activeKeyGroup); 
+        let a=document.createElement('a'); a.href=document.getElementById('imgResult').src; a.download=`Rekap_${activeBuyerName}.jpg`; document.body.appendChild(a); a.click(); document.body.removeChild(a); 
+    }
+</script>
+</body>
+</html>
